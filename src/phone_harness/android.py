@@ -323,6 +323,20 @@ class Android(Backend):
             "dumpsys window | grep -m1 isKeyguardShowing")
         return awake, locked
 
+    def _dismiss_nonsecure_keyguard(self):
+        """Dismiss only a confirmed password-free keyguard; wait for its animation."""
+        policy = self._sh("dumpsys window policy")
+        security = re.findall(r"^\s*secure=(true|false)\s*$", policy, re.MULTILINE)
+        if security != ["false"]:
+            return True
+        self._sh("wm dismiss-keyguard")
+        for _ in range(15):
+            time.sleep(0.2)
+            awake, locked = self._screen_status()
+            if awake and not locked:
+                return False
+        return True
+
     def _gate(self):
         """Refuse to drive a phone that is asleep or locked. Waking it is
         harmless and done here; unlocking is the user's — a PIN is never
@@ -334,6 +348,8 @@ class Android(Backend):
             self._sh("input keyevent KEYCODE_WAKEUP")
             time.sleep(0.5)
             awake, locked = self._screen_status()
+        if locked:
+            locked = self._dismiss_nonsecure_keyguard()
         if locked:
             raise RuntimeError(
                 "The Android phone is locked. Unlock it (PIN / fingerprint), "
