@@ -23,6 +23,9 @@ Drives an Android phone over adb, from macOS, Linux or Windows.
 
 `phone-harness config set platform android` to make it the default, then
 `phone-harness doctor android`. `locked` means unlock the phone; the harness
-never types a PIN.
+never types a PIN. On first use after sleep, the helpers wake the phone and
+may dismiss a password-free lock screen once, waiting briefly for it to clear.
+This happens only when Android explicitly reports that the keyguard is not
+secure. A secure, unknown, or still-blocked lock screen requires the user's help.
 
 No phone? Use a [cloud phone](cloud.md).
